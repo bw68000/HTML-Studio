@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="theme-color" content="#181818">
+  <title>HTML Studio</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.css">
+  <link rel="stylesheet" href="css/studio.css">
+</head>
+<body>
+<div class="app">
+  <header class="titlebar">
+    <button class="icon-btn on" id="btn-explorer" title="Show / hide explorer" aria-label="Show or hide explorer">
+      <svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>
+    </button>
+    <div class="brand"><span class="logo">&lt;/&gt;</span><span class="brand-name">HTML Studio</span></div>
+    <div class="crumb" id="crumb"></div>
+    <div class="actions">
+      <button class="icon-btn" id="btn-search" title="Find / replace (Ctrl+F)" aria-label="Find and replace">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-download" title="Download current file" aria-label="Download current file">
+        <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>
+      </button>
+      <button class="icon-btn" id="btn-export" title="Export project as .zip" aria-label="Export project as zip">
+        <svg viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="5" rx="1"/><path d="M4 8v11a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8"/><path d="M10 12h4"/></svg>
+      </button>
+      <span class="sep"></span>
+      <button class="icon-btn on" id="btn-preview" title="Show / hide preview" aria-label="Show or hide preview">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M12 3v18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="workbench" id="workbench">
+    <aside class="sidebar" id="explorer">
+      <div class="pane-header">
+        <span class="grow">Explorer</span>
+        <button class="icon-btn sm" id="btn-new-file" title="New file" aria-label="New file">
+          <svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="M12 12v6M9 15h6"/></svg>
+        </button>
+        <button class="icon-btn sm" id="btn-new-folder" title="New folder" aria-label="New folder">
+          <svg viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/><path d="M12 10v6M9 13h6"/></svg>
+        </button>
+        <button class="icon-btn sm" id="btn-import" title="Import files, a folder or a .zip" aria-label="Import">
+          <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>
+        </button>
+      </div>
+      <div class="tree" id="tree"></div>
+    </aside>
+    <div class="side-gutter" id="side-gutter" role="separator" aria-label="Drag to resize the explorer"></div>
+    <div class="backdrop" id="backdrop"></div>
+
+    <div class="split" id="split">
+      <section class="editor-area">
+        <div class="tabs" id="tabs"></div>
+        <div class="editor" id="editor">
+          <div class="media-view" id="media-view"></div>
+        </div>
+        <div class="problems" id="problems" hidden>
+          <div class="pane-header">
+            <span class="grow">Problems</span>
+            <button class="w3c-btn" id="btn-w3c" title="Check this file with the official W3C validator (sends it to w3.org)">Check with W3C</button>
+            <button class="icon-btn sm" id="problems-close" title="Close" aria-label="Close problems">
+              <svg viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="w3c-note" id="w3c-note"></div>
+          <div class="problems-list" id="problems-list"></div>
+        </div>
+        <div class="keybar" id="keybar"></div>
+      </section>
+      <div class="gutter" id="gutter" role="separator" aria-label="Drag to resize the preview"></div>
+      <section class="preview-pane" id="preview-pane">
+        <div class="pane-header">
+          <span class="live" id="live">Live</span>
+          <span class="grow preview-file" id="preview-file"></span>
+          <select id="device" class="device" title="Preview screen size" aria-label="Preview screen size">
+            <option value="0">Fit</option>
+            <option value="390">Phone</option>
+            <option value="768">Tablet</option>
+            <option value="1280">Desktop</option>
+          </select>
+          <button class="icon-btn sm" id="btn-open-tab" title="Open preview in a new tab" aria-label="Open preview in a new tab">
+            <svg viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></svg>
+          </button>
+          <button class="icon-btn sm" id="btn-refresh" title="Reload preview" aria-label="Reload preview">
+            <svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          </button>
+        </div>
+        <div class="preview-stage" id="preview-stage">
+          <iframe id="preview-a" class="front" title="Preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+          <iframe id="preview-b" title="Preview" sandbox="allow-scripts allow-forms allow-modals"></iframe>
+        </div>
+        <div class="console" id="console">
+          <button class="console-head" id="console-head" aria-expanded="false">
+            <span class="chev-sm">▸</span> Console <span class="count" id="console-count"></span>
+            <span class="grow"></span><span class="console-clear" id="console-clear" role="button" title="Clear console">Clear</span>
+          </button>
+          <div class="console-body" id="console-body"></div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <footer class="statusbar">
+    <span id="status">Loading…</span>
+    <button class="sb-btn" id="problem-count" title="Show problems in this file">✓ No problems</button>
+    <span class="grow"></span>
+    <span id="cursor"></span>
+    <span class="hide-sm">Spaces: 2</span>
+    <span id="lang"></span>
+  </footer>
+</div>
+
+<!-- In-app popup (replaces the browser's prompt / confirm / alert) -->
+<div class="modal-wrap" id="modal" hidden>
+  <form class="modal" id="modal-form" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <h2 id="modal-title"></h2>
+    <p id="modal-text"></p>
+    <input id="modal-input" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <div class="modal-error" id="modal-error"></div>
+    <div class="modal-buttons" id="modal-buttons"></div>
+  </form>
+</div>
+
+<input type="file" id="pick-files" multiple hidden>
+<input type="file" id="pick-folder" webkitdirectory multiple hidden>
+<input type="file" id="pick-archive" accept=".zip,.json,application/zip,application/json" hidden>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/codemirror.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/xml/xml.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/javascript/javascript.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/css/css.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/mode/htmlmixed/htmlmixed.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/fold/xml-fold.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closetag.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/closebrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchtags.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/edit/matchbrackets.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/selection/active-line.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/show-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/xml-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/html-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/css-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/hint/javascript-hint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/dialog/dialog.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/searchcursor.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/search/search.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/codemirror/5.65.16/addon/lint/lint.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<!-- Live checkers (optional: the app works without them) -->
+<script async src="https://cdn.jsdelivr.net/npm/htmlhint@1.9.2/dist/htmlhint.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/jshint@2.13.6/dist/jshint.min.js"></script>
+<script async src="https://cdn.jsdelivr.net/npm/jsonlint@1.6.0/web/jsonlint.min.js"></script>
+<script src="js/studio.js"></script>
+</body>
+</html>
